@@ -1,0 +1,42 @@
+* {
+    margin: 0;
+    padding: 0;
+}
+
+header, section, footer, nav aside, article, figure, figcaption, hgroup {
+    display: block;
+}
+
+p:nth-child(2) {
+background-color: rgb(85, 4, 4);
+}
+
+p:nth-child(4) {
+    background-color: blueviolet;
+}
+
+div > p:nth-child(2) {
+    background-color: black;
+}
+
+.TestP + p {
+    color: aliceblue;
+}
+
+nav li{
+    display: inline-block;
+    list-style: none;
+}
+
+aside {
+    float: right;
+    width: 200px;
+    margin: 20px 0px;
+    padding: 20px;
+    background-color: #CCCCCC;
+}
+
+footer {
+    clear: both;
+    text-align: center;
+}
