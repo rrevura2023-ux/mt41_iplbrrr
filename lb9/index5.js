@@ -1,11 +1,6 @@
-function testScope() {
-if (true) {
-var x = 5;
-let y = 10;
-const z = 15;
+function checkType(value) {
+    return typeof value;
 }
-console.log(x); // 5
-console.log(y); // Помилка ReferenceError: y is not defined
-console.log(z); // Помилка ReferenceError: z is not defined
-}
-testScope();
+console.log(checkType(10)); // "number"
+console.log(checkType("Hello")); // "string"
+console.log(checkType(null)); // "object
