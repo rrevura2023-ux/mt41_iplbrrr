@@ -440,3 +440,7 @@ else if (el.value == "bg")
 // console.log(en1 *= en2);
 
 // alert("Hello World");
+
+// let itsTest = true;
+// let fee= itsTest ? 2.00 : 10.00 ;
+// console.log(`Fee: $${fee.toFixed(2)}`);
