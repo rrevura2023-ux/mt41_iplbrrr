@@ -50,7 +50,6 @@ function task3() {
   while (true) {
     const operation = prompt("Завдання 3. Введіть операцію (+, -, *, /, %) або end для виходу:");
 
-    // null означає, що натиснуто "Скасувати"
     if (operation === null || operation.trim() === "end") {
       break;
     }
