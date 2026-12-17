@@ -1,228 +1,234 @@
 <!DOCTYPE html>
 <html lang="uk">
+
 <head>
-<meta charset="utf-8">
-<title>Вольт — простий онлайн-магазин</title>
-<meta name="claude:search" content="Простий онлайн-магазин електроніки українською, без CSS, лише HTML і JavaScript. Каталог з категоріями та цінами, замовлення, історія замовлень покупця й демонстрація прототипного наслідування Product, Order, Customer.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8">
+  <title>Вольт — простий онлайн-магазин</title>
+  <meta name="claude:search"
+    content="Простий онлайн-магазин електроніки українською, без CSS, лише HTML і JavaScript. Каталог з категоріями та цінами, замовлення, історія замовлень покупця й демонстрація прототипного наслідування Product, Order, Customer.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
 </head>
+
 <body>
-<h1>Вольт — магазин електроніки</h1>
+  <h1>Вольт — магазин електроніки</h1>
 
-<p>Покупець: <input id="custName" value="Олена Коваленко" maxlength="40"></p>
-<hr>
+  <p>Покупець: <input id="custName" value="Олена Коваленко" maxlength="40"></p>
+  <hr>
 
-<h2>Каталог</h2>
-<p>
-  Категорія:
-  <select id="cat"></select>
-  Пошук: <input id="q" type="search" placeholder="назва товару">
-</p>
-<table border="1" cellpadding="6">
-  <thead><tr><th>Назва</th><th>Категорія</th><th>Ціна</th><th></th></tr></thead>
-  <tbody id="catalog"></tbody>
-</table>
-<hr>
+  <h2>Каталог</h2>
+  <p>
+    Категорія:
+    <select id="cat"></select>
+    Пошук: <input id="q" type="search" placeholder="назва товару">
+  </p>
+  <table border="1" cellpadding="6">
+    <thead>
+      <tr>
+        <th>Назва</th>
+        <th>Категорія</th>
+        <th>Ціна</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="catalog"></tbody>
+  </table>
+  <hr>
 
-<h2>Поточне замовлення</h2>
-<div id="cart"></div>
-<p><b>Разом: <span id="sum">0 ₴</span></b></p>
-<p><button id="checkout">Оформити замовлення</button> <span id="msg"></span></p>
-<hr>
+  <h2>Поточне замовлення</h2>
+  <div id="cart"></div>
+  <p><b>Разом: <span id="sum">0 ₴</span></b></p>
+  <p><button id="checkout">Оформити замовлення</button> <span id="msg"></span></p>
+  <hr>
 
-<h2 id="ordTitle">Замовлення покупця</h2>
-<div id="orders"></div>
-<hr>
+  <h2 id="ordTitle">Замовлення покупця</h2>
+  <div id="orders"></div>
+  <hr>
 
-<h2>Демонстрація об’єктної моделі</h2>
-<p><button id="demo">Запустити демо</button></p>
-<pre id="log">Натисніть «Запустити демо».</pre>
+  <h2>Демонстрація об’єктної моделі</h2>
+  <p><button id="demo">Запустити демо</button></p>
+  <pre id="log">Натисніть «Запустити демо».</pre>
 
-<script>
-/* ===== Прототипне наслідування ===== */
+  <script>
 
-// Базовий конструктор: спільні методи лежать у Entity.prototype
-function Entity() { this.id = ++Entity.counter; }
-Entity.counter = 0;
-Entity.prototype.describe = function () { return this.constructor.name + ' #' + this.id; };
-Entity.prototype.formatMoney = function (n) { return n.toLocaleString('uk-UA') + ' ₴'; };
-Entity.prototype.toString = function () { return this.describe(); };
+    function Entity() { this.id = ++Entity.counter; }
+    Entity.counter = 0;
+    Entity.prototype.describe = function () { return this.constructor.name + ' #' + this.id; };
+    Entity.prototype.formatMoney = function (n) { return n.toLocaleString('uk-UA') + ' ₴'; };
+    Entity.prototype.toString = function () { return this.describe(); };
 
-function inherit(Child, Parent) {
-  Child.prototype = Object.create(Parent.prototype);
-  Child.prototype.constructor = Child;
-}
+    function inherit(Child, Parent) {
+      Child.prototype = Object.create(Parent.prototype);
+      Child.prototype.constructor = Child;
+    }
 
-// Product (назва, ціна, категорія)
-function Product(name, price, category) {
-  Entity.call(this);
-  this.name = name;
-  this.price = price;
-  this.category = category;
-}
-inherit(Product, Entity);
-Product.prototype.describe = function () {
-  return Entity.prototype.describe.call(this) + ' «' + this.name + '», ' +
-    this.category + ', ' + this.formatMoney(this.price);
-};
+    function Product(name, price, category) {
+      Entity.call(this);
+      this.name = name;
+      this.price = price;
+      this.category = category;
+    }
+    inherit(Product, Entity);
+    Product.prototype.describe = function () {
+      return Entity.prototype.describe.call(this) + ' «' + this.name + '», ' +
+        this.category + ', ' + this.formatMoney(this.price);
+    };
 
-// Order (список товарів, загальна сума, метод додавання товару)
-function Order() {
-  Entity.call(this);
-  this.items = [];
-  this.total = 0;
-  this.date = null;
-}
-inherit(Order, Entity);
-Order.prototype.addProduct = function (product, qty) {
-  qty = qty || 1;
-  var row = this.items.find(function (r) { return r.product.id === product.id; });
-  if (row) row.qty += qty; else this.items.push({ product: product, qty: qty });
-  this.recalc();
-  return this;
-};
-Order.prototype.changeQty = function (productId, delta) {
-  var row = this.items.find(function (r) { return r.product.id === productId; });
-  if (!row) return this;
-  row.qty += delta;
-  if (row.qty <= 0) this.items = this.items.filter(function (r) { return r !== row; });
-  this.recalc();
-  return this;
-};
-Order.prototype.recalc = function () {
-  this.total = this.items.reduce(function (s, r) { return s + r.product.price * r.qty; }, 0);
-};
-Order.prototype.describe = function () {
-  return Entity.prototype.describe.call(this) + ': ' +
-    this.items.map(function (r) { return r.product.name + ' ×' + r.qty; }).join(', ') +
-    ' — разом ' + this.formatMoney(this.total);
-};
+    // Order (список товарів, загальна сума, метод додавання товару)
+    function Order() {
+      Entity.call(this);
+      this.items = [];
+      this.total = 0;
+      this.date = null;
+    }
+    inherit(Order, Entity);
+    Order.prototype.addProduct = function (product, qty) {
+      qty = qty || 1;
+      var row = this.items.find(function (r) { return r.product.id === product.id; });
+      if (row) row.qty += qty; else this.items.push({ product: product, qty: qty });
+      this.recalc();
+      return this;
+    };
+    Order.prototype.changeQty = function (productId, delta) {
+      var row = this.items.find(function (r) { return r.product.id === productId; });
+      if (!row) return this;
+      row.qty += delta;
+      if (row.qty <= 0) this.items = this.items.filter(function (r) { return r !== row; });
+      this.recalc();
+      return this;
+    };
+    Order.prototype.recalc = function () {
+      this.total = this.items.reduce(function (s, r) { return s + r.product.price * r.qty; }, 0);
+    };
+    Order.prototype.describe = function () {
+      return Entity.prototype.describe.call(this) + ': ' +
+        this.items.map(function (r) { return r.product.name + ' ×' + r.qty; }).join(', ') +
+        ' — разом ' + this.formatMoney(this.total);
+    };
 
-// Customer (ім’я, список замовлень, метод перегляду замовлень)
-function Customer(name) {
-  Entity.call(this);
-  this.name = name;
-  this.orders = [];
-}
-inherit(Customer, Entity);
-Customer.prototype.placeOrder = function (order) {
-  order.date = new Date();
-  this.orders.push(order);
-  return order;
-};
-Customer.prototype.viewOrders = function () {
-  if (!this.orders.length) return [this.name + ': замовлень ще немає'];
-  return this.orders.map(function (o) { return o.describe(); });
-};
-Customer.prototype.describe = function () {
-  return Entity.prototype.describe.call(this) + ' ' + this.name + ' (замовлень: ' + this.orders.length + ')';
-};
+    function Customer(name) {
+      Entity.call(this);
+      this.name = name;
+      this.orders = [];
+    }
+    inherit(Customer, Entity);
+    Customer.prototype.placeOrder = function (order) {
+      order.date = new Date();
+      this.orders.push(order);
+      return order;
+    };
+    Customer.prototype.viewOrders = function () {
+      if (!this.orders.length) return [this.name + ': замовлень ще немає'];
+      return this.orders.map(function (o) { return o.describe(); });
+    };
+    Customer.prototype.describe = function () {
+      return Entity.prototype.describe.call(this) + ' ' + this.name + ' (замовлень: ' + this.orders.length + ')';
+    };
 
-/* ===== Дані магазину ===== */
-var CATALOG = [
-  new Product('Смартфон Nova X12 128 ГБ', 17999, 'Смартфони'),
-  new Product('Смартфон Nova X12 Pro 256 ГБ', 24999, 'Смартфони'),
-  new Product('Смартфон Lite A7', 8499, 'Смартфони'),
-  new Product('Смартфон Fold Z', 52999, 'Смартфони'),
-  new Product('Ноутбук Aero 14", 16 ГБ', 36999, 'Ноутбуки'),
-  new Product('Ноутбук Forge 15", ігровий', 59999, 'Ноутбуки'),
-  new Product('Ноутбук Slim 13"', 27499, 'Ноутбуки'),
-  new Product('Планшет Tab S 11"', 14999, 'Ноутбуки'),
-  new Product('Навушники Pulse ANC', 4299, 'Аудіо'),
-  new Product('Бездротові вкладиші Bud 2', 2199, 'Аудіо'),
-  new Product('Колонка Boom Mini', 1899, 'Аудіо'),
-  new Product('Саундбар Wave 300', 7999, 'Аудіо'),
-  new Product('Зарядка GaN 65 Вт', 899, 'Аксесуари'),
-  new Product('Повербанк 20 000 мА·год', 1299, 'Аксесуари'),
-  new Product('Чохол для смартфона', 349, 'Аксесуари'),
-  new Product('Миша бездротова Glide', 749, 'Аксесуари')
-];
-var CATEGORIES = ['Усі'].concat(Array.from(new Set(CATALOG.map(function (p) { return p.category; }))));
-var customer = new Customer('Олена Коваленко');
-var cart = new Order();
 
-/* ===== Інтерфейс ===== */
-var $ = function (id) { return document.getElementById(id); };
-function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-function money(n) { return Entity.prototype.formatMoney(n); }
+    var CATALOG = [
+      new Product('Смартфон Nova X12 128 ГБ', 17999, 'Смартфони'),
+      new Product('Смартфон Nova X12 Pro 256 ГБ', 24999, 'Смартфони'),
+      new Product('Смартфон Lite A7', 8499, 'Смартфони'),
+      new Product('Смартфон Fold Z', 52999, 'Смартфони'),
+      new Product('Ноутбук Aero 14", 16 ГБ', 36999, 'Ноутбуки'),
+      new Product('Ноутбук Forge 15", ігровий', 59999, 'Ноутбуки'),
+      new Product('Ноутбук Slim 13"', 27499, 'Ноутбуки'),
+      new Product('Планшет Tab S 11"', 14999, 'Ноутбуки'),
+      new Product('Навушники Pulse ANC', 4299, 'Аудіо'),
+      new Product('Бездротові вкладиші Bud 2', 2199, 'Аудіо'),
+      new Product('Колонка Boom Mini', 1899, 'Аудіо'),
+      new Product('Саундбар Wave 300', 7999, 'Аудіо'),
+      new Product('Зарядка GaN 65 Вт', 899, 'Аксесуари'),
+      new Product('Повербанк 20 000 мА·год', 1299, 'Аксесуари'),
+      new Product('Чохол для смартфона', 349, 'Аксесуари'),
+      new Product('Миша бездротова Glide', 749, 'Аксесуари')
+    ];
+    var CATEGORIES = ['Усі'].concat(Array.from(new Set(CATALOG.map(function (p) { return p.category; }))));
+    var customer = new Customer('Олена Коваленко');
+    var cart = new Order();
 
-function renderCatalog() {
-  var cat = $('cat').value, q = $('q').value.toLowerCase();
-  var list = CATALOG.filter(function (p) {
-    return (cat === 'Усі' || p.category === cat) && p.name.toLowerCase().indexOf(q) !== -1;
-  });
-  $('catalog').innerHTML = list.length ? list.map(function (p) {
-    return '<tr><td>' + esc(p.name) + '</td><td>' + p.category + '</td><td>' + money(p.price) +
-      '</td><td><button data-add="' + p.id + '">Додати</button></td></tr>';
-  }).join('') : '<tr><td colspan="4">Нічого не знайдено.</td></tr>';
-}
-function renderCart() {
-  $('cart').innerHTML = cart.items.length
-    ? '<table border="1" cellpadding="6"><tr><th>Товар</th><th>Кількість</th><th>Сума</th></tr>' +
-      cart.items.map(function (r) {
-        return '<tr><td>' + esc(r.product.name) + '</td><td><button data-dec="' + r.product.id + '">−</button> ' +
-          r.qty + ' <button data-inc="' + r.product.id + '">+</button></td><td>' +
-          money(r.product.price * r.qty) + '</td></tr>';
-      }).join('') + '</table>'
-    : '<p>Замовлення порожнє. Додайте товари з каталогу.</p>';
-  $('sum').textContent = money(cart.total);
-}
-function renderOrders() {
-  $('ordTitle').textContent = 'Замовлення: ' + customer.name;
-  $('orders').innerHTML = customer.orders.length ? customer.orders.map(function (o) {
-    return '<p><b>Замовлення #' + o.id + ', ' + o.date.toLocaleString('uk-UA') + '</b><br>' +
-      o.items.map(function (r) { return esc(r.product.name) + ' × ' + r.qty; }).join('<br>') +
-      '<br><b>Разом: ' + money(o.total) + '</b></p>';
-  }).join('') : '<p>Ви ще нічого не замовляли.</p>';
-}
 
-$('cat').innerHTML = CATEGORIES.map(function (c) { return '<option>' + c + '</option>'; }).join('');
-$('cat').addEventListener('change', renderCatalog);
-$('q').addEventListener('input', renderCatalog);
-$('custName').addEventListener('input', function (e) {
-  customer.name = e.target.value.trim() || 'Гість'; renderOrders();
-});
-document.addEventListener('click', function (e) {
-  var d = e.target.dataset;
-  if (d.add) {
-    var p = CATALOG.find(function (x) { return x.id == d.add; });
-    cart.addProduct(p); renderCart(); $('msg').textContent = 'Додано: ' + p.name;
-  }
-  if (d.inc) { cart.changeQty(+d.inc, 1); renderCart(); }
-  if (d.dec) { cart.changeQty(+d.dec, -1); renderCart(); }
-});
-$('checkout').addEventListener('click', function () {
-  if (!cart.items.length) { $('msg').textContent = 'Спершу додайте хоча б один товар.'; return; }
-  var done = customer.placeOrder(cart);
-  $('msg').textContent = 'Замовлення #' + done.id + ' оформлено на суму ' + money(done.total) + '.';
-  cart = new Order(); renderCart(); renderOrders();
-});
+    var $ = function (id) { return document.getElementById(id); };
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function money(n) { return Entity.prototype.formatMoney(n); }
 
-/* ===== Демонстрація ===== */
-$('demo').addEventListener('click', function () {
-  var out = [];
-  var p1 = new Product('Тестовий товар A', 100, 'Тест');
-  var p2 = new Product('Тестовий товар B', 250, 'Тест');
-  var o = new Order().addProduct(p1, 2).addProduct(p2);
-  var c = new Customer('Тестовий клієнт');
-  c.placeOrder(o);
-  out.push('1) Product.describe():', '   ' + p1.describe(), '   ' + p2.describe());
-  out.push('2) Order.addProduct() ×2 → total = ' + o.total + ' ₴ (очікується 450)');
-  out.push('   ' + o.describe());
-  out.push('3) Customer.viewOrders():');
-  c.viewOrders().forEach(function (s) { out.push('   ' + s); });
-  out.push('4) Прототипне наслідування:');
-  out.push('   p1 instanceof Entity: ' + (p1 instanceof Entity));
-  out.push('   o  instanceof Entity: ' + (o instanceof Entity));
-  out.push('   c  instanceof Entity: ' + (c instanceof Entity));
-  out.push('   formatMoney спільний для всіх: ' + (Product.prototype.formatMoney === Order.prototype.formatMoney &&
-    Order.prototype.formatMoney === Entity.prototype.formatMoney));
-  out.push('   Product.prototype → Entity.prototype: ' + (Object.getPrototypeOf(Product.prototype) === Entity.prototype));
-  $('log').textContent = out.join('\n');
-});
+    function renderCatalog() {
+      var cat = $('cat').value, q = $('q').value.toLowerCase();
+      var list = CATALOG.filter(function (p) {
+        return (cat === 'Усі' || p.category === cat) && p.name.toLowerCase().indexOf(q) !== -1;
+      });
+      $('catalog').innerHTML = list.length ? list.map(function (p) {
+        return '<tr><td>' + esc(p.name) + '</td><td>' + p.category + '</td><td>' + money(p.price) +
+          '</td><td><button data-add="' + p.id + '">Додати</button></td></tr>';
+      }).join('') : '<tr><td colspan="4">Нічого не знайдено.</td></tr>';
+    }
+    function renderCart() {
+      $('cart').innerHTML = cart.items.length
+        ? '<table border="1" cellpadding="6"><tr><th>Товар</th><th>Кількість</th><th>Сума</th></tr>' +
+        cart.items.map(function (r) {
+          return '<tr><td>' + esc(r.product.name) + '</td><td><button data-dec="' + r.product.id + '">−</button> ' +
+            r.qty + ' <button data-inc="' + r.product.id + '">+</button></td><td>' +
+            money(r.product.price * r.qty) + '</td></tr>';
+        }).join('') + '</table>'
+        : '<p>Замовлення порожнє. Додайте товари з каталогу.</p>';
+      $('sum').textContent = money(cart.total);
+    }
+    function renderOrders() {
+      $('ordTitle').textContent = 'Замовлення: ' + customer.name;
+      $('orders').innerHTML = customer.orders.length ? customer.orders.map(function (o) {
+        return '<p><b>Замовлення #' + o.id + ', ' + o.date.toLocaleString('uk-UA') + '</b><br>' +
+          o.items.map(function (r) { return esc(r.product.name) + ' × ' + r.qty; }).join('<br>') +
+          '<br><b>Разом: ' + money(o.total) + '</b></p>';
+      }).join('') : '<p>Ви ще нічого не замовляли.</p>';
+    }
 
-renderCatalog(); renderCart(); renderOrders();
-</script>
+    $('cat').innerHTML = CATEGORIES.map(function (c) { return '<option>' + c + '</option>'; }).join('');
+    $('cat').addEventListener('change', renderCatalog);
+    $('q').addEventListener('input', renderCatalog);
+    $('custName').addEventListener('input', function (e) {
+      customer.name = e.target.value.trim() || 'Гість'; renderOrders();
+    });
+    document.addEventListener('click', function (e) {
+      var d = e.target.dataset;
+      if (d.add) {
+        var p = CATALOG.find(function (x) { return x.id == d.add; });
+        cart.addProduct(p); renderCart(); $('msg').textContent = 'Додано: ' + p.name;
+      }
+      if (d.inc) { cart.changeQty(+d.inc, 1); renderCart(); }
+      if (d.dec) { cart.changeQty(+d.dec, -1); renderCart(); }
+    });
+    $('checkout').addEventListener('click', function () {
+      if (!cart.items.length) { $('msg').textContent = 'Спершу додайте хоча б один товар.'; return; }
+      var done = customer.placeOrder(cart);
+      $('msg').textContent = 'Замовлення #' + done.id + ' оформлено на суму ' + money(done.total) + '.';
+      cart = new Order(); renderCart(); renderOrders();
+    });
+
+    $('demo').addEventListener('click', function () {
+      var out = [];
+      var p1 = new Product('Тестовий товар A', 100, 'Тест');
+      var p2 = new Product('Тестовий товар B', 250, 'Тест');
+      var o = new Order().addProduct(p1, 2).addProduct(p2);
+      var c = new Customer('Тестовий клієнт');
+      c.placeOrder(o);
+      out.push('1) Product.describe():', '   ' + p1.describe(), '   ' + p2.describe());
+      out.push('2) Order.addProduct() ×2 → total = ' + o.total + ' ₴ (очікується 450)');
+      out.push('   ' + o.describe());
+      out.push('3) Customer.viewOrders():');
+      c.viewOrders().forEach(function (s) { out.push('   ' + s); });
+      out.push('4) Прототипне наслідування:');
+      out.push('   p1 instanceof Entity: ' + (p1 instanceof Entity));
+      out.push('   o  instanceof Entity: ' + (o instanceof Entity));
+      out.push('   c  instanceof Entity: ' + (c instanceof Entity));
+      out.push('   formatMoney спільний для всіх: ' + (Product.prototype.formatMoney === Order.prototype.formatMoney &&
+        Order.prototype.formatMoney === Entity.prototype.formatMoney));
+      out.push('   Product.prototype → Entity.prototype: ' + (Object.getPrototypeOf(Product.prototype) === Entity.prototype));
+      $('log').textContent = out.join('\n');
+    });
+
+    renderCatalog(); renderCart(); renderOrders();
+  </script>
 </body>
+
 </html>
